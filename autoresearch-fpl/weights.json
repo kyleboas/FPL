@@ -28,6 +28,7 @@
     "availability": 2,
     "fixtureEase": 3,
     "fixtureCountBonus": 1.5,
+    "homeAdvantage": 0.05,
     "epNext": 5,
     "form": 1.5,
     "pointsPerGame": 6,
@@ -40,11 +41,14 @@
   },
   "byPosition": {
     "GK": {
+      "cleanSheetPotential": 0.3,
       "recentCleanSheetRate": 1.5,
       "recentSavesPer90": 1,
       "recentGoalsConcededPer90": -0.5
     },
     "DEF": {
+      "cleanSheetPotential": 0.3,
+      "attackingFixturePotential": 0.1,
       "recentCleanSheetRate": 1.2,
       "recentDefensiveContributionHitRate": 0.25,
       "recentExpectedGoalsPer90": 0.6,
@@ -52,12 +56,14 @@
       "recentGoalsConcededPer90": -0.5
     },
     "MID": {
+      "attackingFixturePotential": 0.3,
       "recentDefensiveContributionHitRate": 2,
       "recentExpectedGoalsPer90": 0.8,
       "recentExpectedAssistsPer90": 0.8,
       "recentCleanSheetRate": 0.3
     },
     "FWD": {
+      "attackingFixturePotential": 0.35,
       "recentDefensiveContributionHitRate": 0.25,
       "recentExpectedGoalsPer90": 1.0,
       "recentExpectedAssistsPer90": 0.4

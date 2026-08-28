@@ -11,6 +11,10 @@ node autoresearch-fpl/run.mjs backtest
 
 **Goal:** Maximize `avg_points_per_gw` without degrading the recent holdout block
 
+Fixture scores keep official FDR as a prior, then add venue-aware matchup indexes. `attackingFixturePotential` estimates the attacking matchup, while `cleanSheetPotential` estimates the defensive matchup. They use bootstrap team strengths, fall back to venue-specific overall strength, and average across double gameweeks. When FPL omits separate attack and defence strengths, both indexes use the same overall-strength signal. They are relative estimates from FPL data, not betting odds or probabilities.
+
+The historical backtest has one pinned team-strength snapshot for the season, not a strength snapshot for every gameweek. Treat opponent-strength backtest changes as diagnostic rather than a point-in-time reconstruction.
+
 ## How it works
 
 1. Point at historical FPL data (GW snapshots from FPL-Elo-Insights)

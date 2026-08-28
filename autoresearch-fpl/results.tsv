@@ -14,3 +14,7 @@ timestamp	avg_points_per_gw	holdout_avg_points	holdout_gap	total_hit_cost	status
 2026-08-21T16:35:11Z	50.36	55.86	7.33	0	discard	set defensive-contribution hit-rate weight to 0.5 for DEF MID FWD; full-season regression
 2026-08-21T16:35:11Z	52.75	56.29	4.71	0	discard	set hit-rate weights to DEF 0.25 MID 1.0 FWD 0.25; superseded by stronger balanced result
 2026-08-21T16:35:11Z	53.46	59.86	8.52	0	keep	set hit-rate weights to DEF 0.25 MID 2.0 FWD 0.25; improves full season train and holdout
+2026-08-28T14:00:00Z	53.46	59.86	8.52	0	discard	opponent-aware fixture feature control with new weights disabled
+2026-08-28T14:00:00Z	52.96	59.86	9.19	0	discard	medium opponent and venue weights; lower full-season and train averages
+2026-08-28T14:00:00Z	53.32	60.71	9.86	0	discard	strong opponent and venue weights; holdout rose but full-season and train averages fell
+2026-08-28T14:00:00Z	53.57	59.86	8.38	0	keep	conservative opponent attack defence and home weights; full-season gain without holdout loss

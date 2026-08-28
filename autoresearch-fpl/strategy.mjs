@@ -77,10 +77,113 @@ export function normalizeFeature(value, divisor) {
   return clamp(value / divisor, 0, 2);
 }
 
+function teamRecord(teamOrId, teamsById) {
+  if (teamOrId && typeof teamOrId === "object") return teamOrId;
+  const teamId = toNumber(teamOrId, 0);
+  if (teamsById instanceof Map) return teamsById.get(teamId) ?? teamsById.get(String(teamId));
+  if (Array.isArray(teamsById)) return teamsById.find((team) => toNumber(team.id, 0) === teamId);
+  return teamsById?.[teamId] ?? teamsById?.[String(teamId)];
+}
+
+function teamRecords(teamsById) {
+  if (teamsById instanceof Map) return [...teamsById.values()];
+  if (Array.isArray(teamsById)) return teamsById;
+  return Object.values(teamsById ?? {});
+}
+
+function venueStrengthReading(team, kind, isHome) {
+  const venue = isHome ? "home" : "away";
+  const granular = toNumber(team?.[`strength_${kind}_${venue}`], 0);
+  if (granular > 0) return { value: granular, source: "granular" };
+
+  const overall = toNumber(team?.[`strength_overall_${venue}`], 0);
+  if (overall > 0) return { value: overall, source: "overall" };
+
+  return { value: null, source: null };
+}
+
+function strengthValueForSource(team, kind, isHome, source) {
+  const venue = isHome ? "home" : "away";
+  const field = source === "granular"
+    ? `strength_${kind}_${venue}`
+    : `strength_overall_${venue}`;
+  const value = toNumber(team?.[field], 0);
+  return value > 0 ? value : null;
+}
+
+/**
+ * Return a team's venue-specific attack or defence strength as a league index.
+ * Granular bootstrap values take precedence, with venue-specific overall
+ * strength as the fallback. Each source is divided by its league-wide mean so
+ * granular and fallback records share a relative-strength scale.
+ */
+export function teamStrengthRelative(teamOrId, kind, isHome, teamsById) {
+  const team = teamRecord(teamOrId, teamsById);
+  const reading = venueStrengthReading(team, kind, isHome);
+  if (reading.value === null) return 1;
+
+  const leagueValues = teamRecords(teamsById)
+    .map((candidate) => strengthValueForSource(candidate, kind, isHome, reading.source))
+    .filter((value) => value !== null);
+  const leagueAverage = mean(leagueValues);
+  if (!leagueAverage) return 1;
+  return clamp(reading.value / leagueAverage, 0.25, 2);
+}
+
+/**
+ * Calculate one fixture's bounded matchup proxies. These are relative FPL
+ * strength estimates, not expected-goals or betting-market probabilities.
+ */
+export function fixtureFeatureValues(fixture, teamId, teamsById) {
+  const isHome = Boolean(fixture?.isHome);
+  const ownAttack = teamStrengthRelative(teamId, "attack", isHome, teamsById);
+  const opponentDefence = teamStrengthRelative(
+    fixture?.opponentTeam,
+    "defence",
+    !isHome,
+    teamsById,
+  );
+  const ownDefence = teamStrengthRelative(teamId, "defence", isHome, teamsById);
+  const opponentAttack = teamStrengthRelative(
+    fixture?.opponentTeam,
+    "attack",
+    !isHome,
+    teamsById,
+  );
+
+  return {
+    // Equal relative strengths produce 0.5. A higher own attack or weaker
+    // opponent defence raises this transparent expected-goals proxy.
+    attackingFixturePotential: clamp(0.5 + (ownAttack - opponentDefence) / 4, 0, 1),
+    // The same matchup idea viewed from the defending team's perspective.
+    cleanSheetPotential: clamp(0.5 + (ownDefence - opponentAttack) / 4, 0, 1),
+    homeAdvantage: isHome ? 1 : 0,
+  };
+}
+
+/** Average each proxy across all fixtures, including every fixture in a double GW. */
+export function calculateFixtureFeatures(fixtures, teamId, teamsById) {
+  if (!Array.isArray(fixtures) || !fixtures.length) {
+    return { attackingFixturePotential: 0, cleanSheetPotential: 0, homeAdvantage: 0 };
+  }
+  const values = fixtures.map((fixture) => fixtureFeatureValues(fixture, teamId, teamsById));
+  return {
+    attackingFixturePotential: mean(values.map((value) => value.attackingFixturePotential)),
+    cleanSheetPotential: mean(values.map((value) => value.cleanSheetPotential)),
+    homeAdvantage: mean(values.map((value) => value.homeAdvantage)),
+  };
+}
+
 export function featureLabel(name, rawValue) {
   switch (name) {
     case "fixtureEase":
       return `fixture ease ${rawValue.toFixed(2)}`;
+    case "attackingFixturePotential":
+      return `attack matchup index ${rawValue.toFixed(2)}`;
+    case "cleanSheetPotential":
+      return `clean-sheet matchup index ${rawValue.toFixed(2)}`;
+    case "homeAdvantage":
+      return `${Math.round(rawValue * 100)}% home fixtures`;
     case "fixtureCountBonus":
       return rawValue > 0 ? `${rawValue + 1} fixtures` : "single fixture";
     case "availability":
@@ -150,8 +253,10 @@ export function scorePlayer({
   if (seasonMinutes < weights.minimumSeasonMinutes) return null;
 
   const fixtureEaseRaw = sum(fixtures.map((fixture) => 6 - toNumber(fixture.difficulty, 3)));
+  const fixtureFeatures = calculateFixtureFeatures(fixtures, teamId, teamsById);
   const featureValues = {
     availability,
+    ...fixtureFeatures,
     fixtureEase: fixtureEaseRaw / (fixtures.length * 5),
     fixtureCountBonus: Math.max(0, fixtures.length - 1),
     epNext: normalizeFeature(toNumber(mergedPlayer.ep_next, 0), 10),
@@ -219,6 +324,7 @@ export function scorePlayer({
     teamName: teamsById.get(teamId)?.name ?? String(teamId),
     score,
     fixtures,
+    fixtureFeatures,
     topReasons,
     totalRecentMinutes,
     contributions,
