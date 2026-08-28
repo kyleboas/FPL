@@ -265,6 +265,12 @@ export function groupRowsByPlayer(rows) {
   return grouped;
 }
 
+export function reportPlanningEndGw(startGw, horizonGws = 6) {
+  const start = Math.max(1, Math.floor(toNumber(startGw, 1)));
+  const horizon = Math.max(1, Math.floor(toNumber(horizonGws, 6)));
+  return Math.min(FINAL_GW, start + horizon - 1);
+}
+
 function buildFixturesByTeamAndGw(fixtures) {
   const grouped = new Map();
 
@@ -630,11 +636,12 @@ function renderReport({
   transferPlan,
   bank,
   seasonScores,
+  planningEndGw,
 }) {
   const lines = [];
   lines.push(`# FPL autoresearch report`);
   lines.push("");
-  lines.push(`- Target GW: ${targetGw} → ${FINAL_GW} (${FINAL_GW - targetGw + 1} GWs remaining)`);
+  lines.push(`- Target GW: ${targetGw} → ${planningEndGw} (${planningEndGw - targetGw + 1} GW horizon)`);
   lines.push(`- Completed GW: ${currentGw}`);
   lines.push(`- History window: last ${weights.historyWindow} completed GWs`);
   lines.push(`- Filters: min ${weights.minimumRecentMinutes} recent minutes, min ${weights.minimumChanceOfPlaying}% availability`);
@@ -882,6 +889,7 @@ async function runReport(weights) {
   const teamsById = new Map(bootstrap.teams.map((team) => [team.id, team]));
   const playerMetaById = new Map(bootstrap.elements.map((player) => [player.id, player]));
   const fixturesByTeamAndGw = buildFixturesByTeamAndGw(fixtures);
+  const planningEndGw = reportPlanningEndGw(nextGw, weights.planningHorizonGws);
 
   const rowsByGw = new Map();
   const startGw = Math.max(1, currentGw - weights.historyWindow + 1);
@@ -908,14 +916,14 @@ async function runReport(weights) {
     teamsById,
   });
 
-  // Build season scores for all players (nextGw through GW38)
+  // Build scores only for the configured rolling planning horizon.
   const seasonScores = buildSeasonScores({
     players: bootstrap.elements,
     playerMetaById,
     historyRowsByPlayer,
     weights,
     fromGw: nextGw,
-    toGw: FINAL_GW,
+    toGw: planningEndGw,
     fixturesByTeamAndGw,
     teamsById,
   });
@@ -958,7 +966,7 @@ async function runReport(weights) {
         playerMetaById,
         weights,
         fromGw: nextGw,
-        toGw: FINAL_GW,
+        toGw: planningEndGw,
         fixturesByTeamAndGw,
         teamsById,
         bank,
@@ -981,6 +989,7 @@ async function runReport(weights) {
     transferPlan,
     bank,
     seasonScores,
+    planningEndGw,
   });
 
   await writeFile(REPORT_PATH, report, "utf8");

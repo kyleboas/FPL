@@ -8,6 +8,7 @@
     "benchBoost": false
   },
   "historyWindow": 4,
+  "planningHorizonGws": 6,
   "minimumRecentMinutes": 180,
   "minimumChanceOfPlaying": 50,
   "minimumSeasonMinutes": 600,

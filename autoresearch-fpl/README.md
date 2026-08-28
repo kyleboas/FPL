@@ -15,6 +15,8 @@ Fixture scores keep official FDR as a prior, then add venue-aware matchup indexe
 
 The historical backtest has one pinned team-strength snapshot for the season, not a strength snapshot for every gameweek. Treat opponent-strength backtest changes as diagnostic rather than a point-in-time reconstruction.
 
+Weekly reports optimize a rolling six-gameweek window. Change `planningHorizonGws` in `weights.json` if a different horizon is needed.
+
 ## How it works
 
 1. Point at historical FPL data (GW snapshots from FPL-Elo-Insights)
