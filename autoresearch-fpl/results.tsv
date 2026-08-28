@@ -18,3 +18,19 @@ timestamp	avg_points_per_gw	holdout_avg_points	holdout_gap	total_hit_cost	status
 2026-08-28T14:00:00Z	52.96	59.86	9.19	0	discard	medium opponent and venue weights; lower full-season and train averages
 2026-08-28T14:00:00Z	53.32	60.71	9.86	0	discard	strong opponent and venue weights; holdout rose but full-season and train averages fell
 2026-08-28T14:00:00Z	53.57	59.86	8.38	0	keep	conservative opponent attack defence and home weights; full-season gain without holdout loss
+2026-08-28T14:41:13Z	53.46	59.86	8.52	0	discard	set common.homeAdvantage 0.0; one-dimension test from conservative baseline
+2026-08-28T14:41:28Z	53.57	59.86	8.38	0	discard	set common.homeAdvantage 0.1; one-dimension test from conservative baseline
+2026-08-28T14:41:42Z	53.57	59.86	8.38	0	discard	set GK.cleanSheetPotential 0.0; one-dimension test from conservative baseline
+2026-08-28T14:41:55Z	53.57	59.86	8.38	0	discard	set GK.cleanSheetPotential 0.5; one-dimension test from conservative baseline
+2026-08-28T14:42:13Z	53.57	59.86	8.38	0	discard	set DEF.cleanSheetPotential 0.0; one-dimension test from conservative baseline
+2026-08-28T14:42:28Z	53.57	59.86	8.38	0	discard	set DEF.cleanSheetPotential 0.5; one-dimension test from conservative baseline
+2026-08-28T14:42:41Z	53.57	59.86	8.38	0	discard	set DEF.attackingFixturePotential 0.0; one-dimension test from conservative baseline
+2026-08-28T14:42:54Z	53.57	59.86	8.38	0	discard	set DEF.attackingFixturePotential 0.2; one-dimension test from conservative baseline
+2026-08-28T14:43:13Z	53.57	59.86	8.38	0	discard	set MID.attackingFixturePotential 0.0; one-dimension test from conservative baseline
+2026-08-28T14:43:28Z	53.57	59.86	8.38	0	discard	set MID.attackingFixturePotential 0.5; one-dimension test from conservative baseline
+2026-08-28T14:43:41Z	53.57	59.86	8.38	0	discard	set FWD.attackingFixturePotential 0.25; one-dimension test from conservative baseline
+2026-08-28T14:43:58Z	53.57	59.86	8.38	0	discard	set FWD.attackingFixturePotential 0.5; one-dimension test from conservative baseline
+2026-08-28T14:44:54Z	53.36	59.86	8.67	0	discard	midpoint bundle; home 0.1, GK clean 0.5, DEF clean 0.5/attack 0.2, MID attack 0.5, FWD attack 0.5
+2026-08-28T14:45:17Z	53.89	59.86	7.95	0	keep	attack bundle only; home 0.1, DEF attack 0.2, MID attack 0.5, FWD attack 0.5; defensive weights unchanged
+2026-08-28T14:45:38Z	53.36	60.29	9.24	0	discard	defence bundle only; home 0.1, GK clean 0.5, DEF clean 0.5/attack 0.2; MID and FWD attack unchanged
+2026-08-28T14:46:06Z	52.82	57.29	5.95	0	discard	upper midpoint bundle; home 0.15, GK clean 0.75, DEF clean 0.75/attack 0.25, MID attack 0.75, FWD attack 0.75
